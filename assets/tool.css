@@ -1,0 +1,67 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. */
+.row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+@media (max-width:620px){ .row3, .row2 { grid-template-columns:1fr; } }
+.fine { font-size:.8rem; color:var(--ink-3); margin:4px 0 0; }
+.hint { font-weight:400; color:var(--ink-3); font-size:.78rem; }
+input[type=date], input[type=file] { width:100%; font:inherit; font-size:.9rem; padding:9px 11px; border-radius:9px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink); }
+input[type=date]:focus { outline:2px solid var(--tool); outline-offset:1px; }
+
+.filterbar { margin-top:24px; }
+.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+.filters .field { min-width:140px; flex:1; }
+.filters.inline { margin:0; }
+.filters.inline .field { margin:0; min-width:130px; }
+.btnrow.tight { margin-top:0; }
+.btnrow .sp { margin-left:auto; }
+.btn.small { padding:6px 10px; font-size:.8rem; font-weight:500; }
+.btn.danger { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,var(--line-2)); }
+
+.tiles { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; padding:18px 0 4px; }
+@media (max-width:760px){ .tiles { grid-template-columns:repeat(2,1fr); } }
+.tile { background:var(--surface); border:1px solid var(--line); border-top:3px solid var(--st, var(--tool)); border-radius:var(--radius); padding:10px 12px; }
+.tile .n { display:block; font-size:1.45rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--st, var(--tool-text)); overflow-wrap:anywhere; }
+.tile .k { font-size:.78rem; color:var(--ink-2); }
+.tiles + .empty, .empty { padding:10px 4px; color:var(--ink-2); }
+section.card + section.card, .tiles + section.card, .empty + section.card { margin-top:22px; }
+
+.reghead { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.reghead h2 { margin:0 !important; }
+.tablewrap { overflow-x:auto; }
+.reg th { font-size:.78rem; color:var(--ink-2); white-space:nowrap; }
+.reg td { vertical-align:top; }
+.reg td.code { font-family:var(--mono); font-weight:600; white-space:nowrap; }
+.reg tfoot td { font-weight:700; border-top:2px solid var(--line-2); }
+.reg input.target { width:7.5em; padding:5px 8px; font-size:.85rem; text-align:right; }
+
+.st-over { --st:var(--bad); } .st-meets { --st:var(--ok); } .st-none { --st:var(--ink-3); }
+.badge { display:inline-block; font-size:.74rem; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; color:var(--st); border:1px solid color-mix(in srgb,var(--st) 45%,var(--line)); background:color-mix(in srgb,var(--st) 9%,var(--surface)); }
+.vital { color:var(--tool-text); font-weight:700; }
+
+.chart { margin:6px 0 12px; }
+.chart svg { width:100%; height:auto; display:block; }
+.chart .bar { fill:var(--tool); }
+.chart .bar.trivial { fill:color-mix(in srgb,var(--tool) 35%,var(--surface)); }
+.chart .cum { fill:none; stroke:var(--ink); stroke-width:2; }
+.chart .dotc { fill:var(--ink); }
+.chart .cut { stroke:var(--warn); stroke-width:1.5; stroke-dasharray:5 4; }
+.chart .axis { stroke:var(--line-2); stroke-width:1; }
+.chart text { fill:var(--ink-2); font-family:var(--sans); font-size:11px; }
+.chart text.code { font-family:var(--mono); font-size:10px; }
+
+.cols.two { grid-template-columns:1fr; }
+@media (min-width:860px){ .cols.two { grid-template-columns:1fr 1fr; align-items:start; } }
+.errors { color:var(--bad); font-size:.88rem; min-height:1em; white-space:pre-line; }
+.errors.ok { color:var(--ok); }
+.linkbtn { font:inherit; background:none; border:0; padding:0; color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.filebtn { position:relative; overflow:hidden; display:inline-flex; align-items:center; }
+.filebtn input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.filebtn:focus-within { outline:2px solid var(--tool); outline-offset:1px; }
+.prose code { white-space:nowrap; }
+
+@media print {
+  .noprint, .filterbar .btnrow, .empty, .fine, .prose, #sc-csv { display:none !important; }
+  .tablewrap { overflow:visible; }
+  .reg input.target { border:0; padding:0; }
+  @page { margin:12mm; }
+}
+.nowrap { white-space:nowrap; }

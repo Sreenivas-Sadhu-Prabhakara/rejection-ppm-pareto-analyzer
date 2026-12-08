@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Rejection PPM &amp; Pareto analyzer · Open MSME</title>
+  <meta name="description" content="Log rejections by defect code and quantity, get the rejection PPM for each customer, Pareto the top defects and estimate the cost of poor quality — a free, browser-only tool for suppliers in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Rejection PPM &amp; Pareto analyzer · Open MSME">
+  <meta property="og:description" content="State your PPM to every customer, see which defects cost the most, and put a number on the cost of poor quality. Data stays in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">rejection ppm</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Manufacturing · India &amp; Philippines</div>
+        <h1>Rejection PPM &amp; Pareto analyzer</h1>
+        <p class="lede">Log every rejection by defect code and quantity — at your inspection or at the customer's — and get the rejection PPM for each customer against their quality-agreement target, a Pareto of the defects that hurt most, and the cost of poor quality.</p>
+        <div class="who">
+          <span class="pill">Suppliers to OEMs &amp; tier-1s</span>
+          <span class="pill reg">IATF 16949 quality metrics</span>
+          <span class="pill">Data stays in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="card filterbar" aria-label="Report filters">
+        <div class="filters">
+          <div class="field"><label for="f-from">From</label><input type="date" id="f-from"></div>
+          <div class="field"><label for="f-to">To</label><input type="date" id="f-to"></div>
+          <div class="field"><label for="f-customer">Customer</label><select id="f-customer"><option value="">All customers</option></select></div>
+          <div class="field"><label for="f-part">Part</label><select id="f-part"><option value="">All parts</option></select></div>
+          <div class="field">
+            <label>Currency</label>
+            <div class="seg" role="group" aria-label="Currency">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+        </div>
+        <div class="btnrow tight">
+          <button class="btn ghost small" type="button" data-range="month">This month</button>
+          <button class="btn ghost small" type="button" data-range="prev">Last month</button>
+          <button class="btn ghost small" type="button" data-range="ytd">Year to date</button>
+          <button class="btn ghost small" type="button" data-range="12">Last 12 months</button>
+          <button class="btn ghost small" type="button" data-range="all">All dates</button>
+        </div>
+      </section>
+
+      <section class="tiles" id="tiles" aria-label="Headline figures" aria-live="polite"></section>
+      <p class="empty" id="empty" hidden>No entries yet. Record a dispatch and a rejection below, import your spreadsheet, or <button class="linkbtn" id="demo" type="button">load sample data</button> to try it.</p>
+
+      <section class="card">
+        <div class="reghead">
+          <h2>Defect Pareto</h2>
+          <div class="filters inline">
+            <div class="field">
+              <label for="p-by">Rank by</label>
+              <select id="p-by"><option value="qty">Rejected pieces</option><option value="cost">Cost of poor quality</option></select>
+            </div>
+            <div class="field">
+              <label for="p-source">Found at</label>
+              <select id="p-source"><option value="">Anywhere</option><option value="customer">Customer</option><option value="internal">In-house</option></select>
+            </div>
+            <div class="field">
+              <label for="p-cut">Vital-few cutoff</label>
+              <div class="inp has-suf"><input type="number" id="p-cut" min="1" max="100" step="1" value="80" inputmode="numeric"><span class="suf">%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="tablewrap">
+          <table class="breakdown reg">
+            <thead><tr><th>#</th><th>Defect code</th><th class="num">Pieces</th><th class="num">Cost</th><th class="num">Share</th><th class="num">Cumulative</th><th>Focus</th></tr></thead>
+            <tbody id="p-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="reghead">
+          <h2>Customer PPM scorecard</h2>
+          <div class="btnrow tight"><button class="btn ghost small" id="sc-csv" type="button">Export CSV</button><button class="btn ghost small" id="print" type="button">Print report</button></div>
+        </div>
+        <div class="tablewrap">
+          <table class="breakdown reg">
+            <thead><tr><th>Customer</th><th class="num">Delivered</th><th class="num">Customer rejects</th><th class="num">Customer PPM</th><th class="num">Target PPM</th><th>Status</th><th class="num">In-house rejects</th><th class="num">In-house PPM</th><th class="num">COPQ</th></tr></thead>
+            <tbody id="sc-rows"></tbody>
+            <tfoot id="sc-foot"></tfoot>
+          </table>
+        </div>
+        <p class="fine">Type a customer's target PPM from their quality agreement into the Target column; it is saved for that customer. Customer PPM = rejects the customer found ÷ pieces delivered × 1,000,000. In-house PPM = rejects you found ÷ pieces produced × 1,000,000.</p>
+      </section>
+
+      <div class="cols two">
+        <section class="card">
+          <h2>Cost of poor quality</h2>
+          <table class="breakdown">
+            <tbody id="copq-rows"></tbody>
+          </table>
+        </section>
+        <section class="card">
+          <h2>Monthly trend</h2>
+          <div class="tablewrap">
+            <table class="breakdown reg">
+              <thead><tr><th>Month</th><th class="num">Delivered</th><th class="num">Customer PPM</th><th class="num">In-house PPM</th><th class="num">COPQ</th></tr></thead>
+              <tbody id="m-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="cols two noprint">
+        <section class="card">
+          <h2>Record a rejection</h2>
+          <form id="f-rej" novalidate>
+            <div class="row2">
+              <div class="field"><label for="r-date">Date</label><input type="date" id="r-date" required></div>
+              <div class="field"><label for="r-customer">Customer</label><input type="text" id="r-customer" list="dl-customers" maxlength="80" required autocomplete="off"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="r-part">Part no.</label><input type="text" id="r-part" list="dl-parts" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="r-defect">Defect code</label><input type="text" id="r-defect" list="dl-defects" maxlength="30" required autocomplete="off" placeholder="BURR, OD-OVERSIZE…"></div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="r-source">Found at</label>
+                <select id="r-source"><option value="internal">In-house inspection</option><option value="customer">Customer (reject / return)</option></select>
+              </div>
+              <div class="field">
+                <label for="r-disposition">Disposition</label>
+                <select id="r-disposition"><option value="scrap">Scrap</option><option value="rework">Rework</option><option value="use-as-is">Use as is (concession)</option><option value="returned">Returned / replaced</option></select>
+              </div>
+            </div>
+            <div class="row3">
+              <div class="field"><label for="r-qty">Rejected qty</label><input type="number" id="r-qty" min="1" step="1" inputmode="numeric" required></div>
+              <div class="field"><label for="r-unitCost">Cost per piece <span class="hint">scrap or rework</span></label><div class="inp has-pre"><span class="pre cursym">₹</span><input type="text" id="r-unitCost" inputmode="decimal" autocomplete="off"></div></div>
+              <div class="field"><label for="r-otherCost">Other cost <span class="hint">lump sum</span></label><div class="inp has-pre"><span class="pre cursym">₹</span><input type="text" id="r-otherCost" inputmode="decimal" autocomplete="off"></div></div>
+            </div>
+            <div class="field"><label for="r-note">Note <span class="hint">lot, NCR / 8D ref, debit note</span></label><input type="text" id="r-note" maxlength="200"></div>
+            <div class="errors" id="r-errors" role="alert"></div>
+            <div class="btnrow"><button class="btn primary" type="submit">Add rejection</button></div>
+          </form>
+          <p class="fine">Cost per piece is what one rejected piece cost you for this disposition (material + work done, or the rework cost). Other cost is a one-off amount: sorting at the customer, a debit note, extra freight. It fills in from your last entry for the same part and disposition.</p>
+        </section>
+
+        <section class="card">
+          <h2>Record a dispatch</h2>
+          <form id="f-ship" novalidate>
+            <div class="row2">
+              <div class="field"><label for="s-date">Date</label><input type="date" id="s-date" required></div>
+              <div class="field"><label for="s-customer">Customer</label><input type="text" id="s-customer" list="dl-customers" maxlength="80" required autocomplete="off"></div>
+            </div>
+            <div class="row3">
+              <div class="field"><label for="s-part">Part no.</label><input type="text" id="s-part" list="dl-parts" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="s-delivered">Delivered qty</label><input type="number" id="s-delivered" min="0" step="1" inputmode="numeric" required></div>
+              <div class="field"><label for="s-produced">Produced qty <span class="hint">optional</span></label><input type="number" id="s-produced" min="0" step="1" inputmode="numeric"></div>
+            </div>
+            <div class="errors" id="s-errors" role="alert"></div>
+            <div class="btnrow"><button class="btn primary" type="submit">Add dispatch</button></div>
+          </form>
+          <p class="fine">Delivered qty is the base for customer PPM. Produced qty (pieces inspected in-house) is the base for in-house PPM; leave it blank and the delivered qty is used. One entry per invoice, per day or per month — whatever you can get from your dispatch register.</p>
+        </section>
+      </div>
+
+      <section class="card noprint">
+        <div class="reghead">
+          <h2>Entries <span class="hint" id="e-count"></span></h2>
+          <div class="seg" role="group" aria-label="Entries to show">
+            <button type="button" data-tab="rejections" aria-pressed="true">Rejections</button>
+            <button type="button" data-tab="shipments" aria-pressed="false">Dispatches</button>
+          </div>
+        </div>
+        <p class="fine">Showing entries that match the filters above, newest first.</p>
+        <div class="tablewrap">
+          <table class="breakdown reg">
+            <thead id="e-head"></thead>
+            <tbody id="e-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card noprint">
+        <h2>Import, export &amp; backup</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="csv-kind">Import a spreadsheet as</label>
+            <select id="csv-kind"><option value="rejections">Rejections</option><option value="shipments">Dispatches</option></select>
+          </div>
+          <div class="field">
+            <label for="csv-in">CSV file</label>
+            <input type="file" id="csv-in" accept=".csv,text/csv">
+          </div>
+        </div>
+        <p class="fine">Rejection columns: <code>date, customer, defect, qty</code> required; optional <code>part, source</code> (customer / internal), <code>disposition</code> (scrap / rework / use-as-is / returned), <code>unit_cost, other_cost, note</code>. Dispatch columns: <code>date, customer, delivered</code>; optional <code>part, produced</code>. Dates as YYYY-MM-DD. Bad rows are listed by row number and skipped.</p>
+        <div class="errors" id="io-msg" role="status"></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="rej-csv" type="button">Export rejections CSV</button>
+          <button class="btn ghost" id="ship-csv" type="button">Export dispatches CSV</button>
+          <button class="btn ghost" id="backup" type="button">Download backup</button>
+          <label class="btn ghost filebtn">Restore backup<input type="file" id="restore" accept=".json,application/json"></label>
+          <span class="sp"></span>
+          <button class="btn ghost danger" id="clear" type="button">Delete all data</button>
+        </div>
+        <p class="fine">Everything is stored only in this browser (localStorage). Download a backup regularly and before clearing browser data.</p>
+      </section>
+
+      <datalist id="dl-customers"></datalist>
+      <datalist id="dl-parts"></datalist>
+      <datalist id="dl-defects"></datalist>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p><strong>PPM</strong> (parts per million) is rejected pieces ÷ pieces supplied × 1,000,000, rounded to the nearest whole number. The tool keeps two figures apart, because customers and auditors do: <strong>customer PPM</strong> counts only rejects the customer found (line rejections, incoming-inspection rejects, returns) against the pieces you delivered to that customer; <strong>in-house PPM</strong> counts rejects your own inspection caught against the pieces you produced. A customer's PPM is compared with the target you enter from their quality agreement.</p>
+        <p>The <strong>Pareto</strong> ranks defect codes by rejected pieces or by cost, with each code's share and the running cumulative share. Codes are marked <em>focus</em> until the cumulative share reaches the cutoff (80 % by default) — the code that crosses the line is included — so you see the few defects that make up most of the problem. Filter it to customer-found rejects to see what your customer sees.</p>
+        <p><strong>Cost of poor quality</strong> for each rejection = rejected qty × cost per piece + any other one-off cost. It is split into <strong>internal failure</strong> (found in-house) and <strong>external failure</strong> (found by the customer), and by disposition. All money is held in whole paise or centavos, so totals never drift.</p>
+        <details class="assumptions">
+          <summary>Assumptions and limits</summary>
+          <p>Customer, part and defect codes are matched case-insensitively and stored in capitals, so "Acme" and "ACME" are one customer. The period filter uses the entry date of each dispatch and rejection; a customer return logged in March counts against March's deliveries, which is how most customers compute their monthly supplier PPM, but check how your customer computes theirs.</p>
+          <p>Costs are what you enter — the tool does not price parts. It counts only the failure costs you log; it does not estimate prevention and appraisal costs, which full cost-of-quality models also include.</p>
+          <p>Nothing is converted between currencies; the currency switch only changes the symbol and digit grouping.</p>
+        </details>
+        <div class="note">A measurement and reporting aid, not a quality system. Targets, the definition of a reject and the reporting period come from each customer's quality agreement and supplier manual — check them. IATF 16949 asks you to monitor these figures; it does not set PPM targets.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/ppm.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

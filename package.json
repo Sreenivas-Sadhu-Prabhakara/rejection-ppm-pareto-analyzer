@@ -1,0 +1,6 @@
+{
+  "name": "rejection-ppm-pareto-analyzer",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
